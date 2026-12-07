@@ -1,4 +1,5 @@
 import { PoseTracker } from './vision/poseTracker';
+import { FaceTracker } from './vision/faceTracker';
 import { cameraErrorMessage, startCamera } from './vision/camera';
 import { PhotoWall } from './ui/photoWall';
 import { Game } from './app/game';
@@ -12,9 +13,12 @@ const hud = document.getElementById('hud')!;
 const gate = document.getElementById('gate')!;
 const gateBtn = document.getElementById('gate-btn') as HTMLButtonElement;
 const gateError = document.getElementById('gate-error')!;
+const modeBody = document.getElementById('mode-body') as HTMLButtonElement;
+const modeFace = document.getElementById('mode-face') as HTMLButtonElement;
 
 const wall = new PhotoWall(stage);
-const tracker = new PoseTracker();
+const poseTracker = new PoseTracker();
+const faceTracker = new FaceTracker();
 let game: Game | null = null;
 
 let running = false;
@@ -30,6 +34,21 @@ function frame(now: number): void {
 
 requestAnimationFrame(frame);
 
+function syncModeTabs(mode: 'body' | 'face'): void {
+  modeBody.setAttribute('aria-selected', String(mode === 'body'));
+  modeFace.setAttribute('aria-selected', String(mode === 'face'));
+}
+
+modeBody.addEventListener('click', () => {
+  syncModeTabs('body');
+  game?.setMode('body');
+});
+
+modeFace.addEventListener('click', () => {
+  syncModeTabs('face');
+  game?.setMode('face');
+});
+
 async function boot(): Promise<void> {
   gateBtn.disabled = true;
   gateBtn.textContent = '正在启动…';
@@ -39,13 +58,16 @@ async function boot(): Promise<void> {
     await startCamera(video);
 
     gateBtn.textContent = '正在加载姿态模型…';
-    await tracker.init();
+    await poseTracker.init();
+
+    gateBtn.textContent = '正在加载人脸模型…';
+    await faceTracker.init();
 
     // Match the preview box to the real camera aspect so `object-fit: cover`
     // crops nothing and the skeleton overlay lines up exactly.
     camPanel.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
 
-    game = new Game(tracker, wall, {
+    game = new Game(poseTracker, faceTracker, wall, {
       video,
       overlay: camOverlay,
       targetCanvas: document.getElementById('target-canvas') as HTMLCanvasElement,

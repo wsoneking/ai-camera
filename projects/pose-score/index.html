@@ -34,11 +34,17 @@
       <div id="hud-best">最佳 —</div>
     </div>
 
-    <!-- pause toggle -->
-    <button id="pause-btn" type="button" aria-pressed="false">
-      <span class="ico">⏸</span>
-      <span class="lbl">暂停</span>
-    </button>
+    <!-- top-right controls: mode switch + pause -->
+    <div id="controls">
+      <div id="mode-switch" role="tablist" aria-label="游戏模式">
+        <button id="mode-body" type="button" role="tab" aria-selected="true">全身姿势</button>
+        <button id="mode-face" type="button" role="tab" aria-selected="false">人脸表情</button>
+      </div>
+      <button id="pause-btn" type="button" aria-pressed="false">
+        <span class="ico">⏸</span>
+        <span class="lbl">暂停</span>
+      </button>
+    </div>
 
     <!-- big countdown digit -->
     <div id="countdown"></div>
