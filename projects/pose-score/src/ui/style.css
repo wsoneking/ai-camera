@@ -201,6 +201,53 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- pause button ---------- */
+
+#pause-btn {
+  position: fixed;
+  right: 20px;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dim);
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-radius: 999px;
+  padding: 9px 15px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.ready #pause-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#pause-btn:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+#pause-btn .ico {
+  font-size: 13px;
+  line-height: 1;
+}
+
+#pause-btn[aria-pressed='true'] {
+  color: #06231b;
+  background: linear-gradient(180deg, #9af0d2, #58d3ab);
+  border-color: transparent;
+}
+
 /* ---------- countdown ---------- */
 
 #countdown {

@@ -14,7 +14,7 @@ import { PoseTracker } from '../vision/poseTracker';
 import { capturePhoto } from '../vision/capture';
 import { randomPose } from '../game/poses';
 import { scorePose, verdictFor } from '../game/scoring';
-import { drawSkeleton, fitSkeleton } from '../game/skeleton';
+import { drawCartoon, drawSkeleton, fitSkeleton } from '../game/skeleton';
 import { PhotoWall } from '../ui/photoWall';
 
 type Phase = 'demo' | 'countdown' | 'shutter' | 'reveal';
@@ -30,6 +30,8 @@ export class Game {
   private best = 0;
   private target: Landmark[] = [];
   private targetName = '';
+  private paused = false;
+  private pauseBtn: HTMLButtonElement;
 
   // DOM
   private video: HTMLVideoElement;
@@ -71,6 +73,7 @@ export class Game {
       scoreBig: HTMLElement;
       verdict: HTMLElement;
       againBtn: HTMLButtonElement;
+      pauseBtn: HTMLButtonElement;
     }
   ) {
     this.tracker = tracker;
@@ -90,12 +93,35 @@ export class Game {
     this.scoreBig = els.scoreBig;
     this.verdictEl = els.verdict;
     this.againBtn = els.againBtn;
+    this.pauseBtn = els.pauseBtn;
 
     this.againBtn.addEventListener('click', () => {
       if (this.phase === 'reveal') this.nextRound();
     });
 
+    this.pauseBtn.addEventListener('click', () => this.togglePause());
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && this.phase !== 'reveal') {
+        e.preventDefault();
+        this.togglePause();
+      }
+    });
+
     this.newRound();
+  }
+
+  /** Freezes / resumes the state machine. The camera keeps running. */
+  togglePause(): void {
+    this.paused = !this.paused;
+    this.pauseBtn.setAttribute('aria-pressed', String(this.paused));
+    this.pauseBtn.querySelector('.lbl')!.textContent = this.paused ? '继续' : '暂停';
+    if (this.paused) {
+      this.countdownEl.textContent = '已暂停';
+      this.countdownEl.classList.add('show');
+      this.countdownEl.classList.remove('tick');
+    } else {
+      this.countdownEl.classList.remove('show');
+    }
   }
 
   private newRound(): void {
@@ -129,11 +155,12 @@ export class Game {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
-    drawSkeleton(ctx, cssW, cssH, fitSkeleton(this.target, cssW, cssH));
+    drawCartoon(ctx, cssW, cssH, fitSkeleton(this.target, cssW, cssH));
   }
 
   /** Advances the state machine and draws overlays. dt in seconds. */
   update(dt: number): void {
+    if (this.paused) return;
     this.phaseT += dt;
     const live = this.tracker.detect(this.video, performance.now());
 

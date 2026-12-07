@@ -61,6 +61,7 @@ async function boot(): Promise<void> {
       scoreBig: document.getElementById('score-big')!,
       verdict: document.getElementById('verdict')!,
       againBtn: document.getElementById('again-btn') as HTMLButtonElement,
+      pauseBtn: document.getElementById('pause-btn') as HTMLButtonElement,
     });
 
     running = true;
@@ -68,6 +69,7 @@ async function boot(): Promise<void> {
     camPanel.classList.add('ready');
     panel.classList.add('ready');
     hud.classList.add('ready');
+    document.body.classList.add('ready');
   } catch (err) {
     console.error(err);
     gateError.textContent = cameraErrorMessage(err);

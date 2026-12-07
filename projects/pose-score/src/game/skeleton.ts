@@ -48,6 +48,101 @@ export function drawSkeleton(
 }
 
 /**
+ * Draws a cute cartoon character whose body follows the skeleton: rounded
+ * capsule limbs, a blob torso and a head with a face, all sized from the
+ * shoulder width so the proportions adapt to the pose. Drawn on top of (or
+ * instead of) the thin stick figure — the stick joints still poke through as
+ * small dots so the pose stays readable.
+ */
+export function drawCartoon(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  landmarks: Landmark[]
+): void {
+  const P = (i: number) => ({ x: landmarks[i].x * width, y: landmarks[i].y * height });
+  const lSh = P(11);
+  const rSh = P(12);
+  const lHip = P(23);
+  const rHip = P(24);
+  const nose = P(0);
+
+  const shoulderW = Math.max(Math.hypot(rSh.x - lSh.x, rSh.y - lSh.y), 12);
+  const limbW = shoulderW * 0.42;
+  const headR = shoulderW * 0.62;
+  const head = { x: nose.x, y: nose.y - headR * 0.3 };
+
+  const BODY = '#7ce7c1';
+  const OUTLINE = 'rgba(6, 35, 27, 0.9)';
+  const SKIN = '#ffe8cf';
+
+  const path = (pts: Array<{ x: number; y: number }>, w: number, color: string) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+  };
+
+  // Dark outline pass first, colour on top, so every limb reads as a capsule.
+  for (const pass of [OUTLINE, BODY] as const) {
+    const w = pass === OUTLINE ? limbW + 5 : limbW;
+    // Legs
+    path([lHip, P(25), P(27)], w, pass);
+    path([rHip, P(26), P(28)], w, pass);
+    // Arms
+    path([lSh, P(13), P(15)], w, pass);
+    path([rSh, P(14), P(16)], w, pass);
+    // Torso: shoulders down to hips as one filled blob.
+    ctx.fillStyle = pass;
+    ctx.beginPath();
+    ctx.moveTo(lSh.x, lSh.y);
+    ctx.lineTo(rSh.x, rSh.y);
+    ctx.lineTo(rHip.x, rHip.y);
+    ctx.lineTo(lHip.x, lHip.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Head.
+  ctx.fillStyle = SKIN;
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(head.x, head.y, headR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Face: eyes + smile, oriented by the ear line so a tilted head still reads.
+  const lEar = P(7);
+  const rEar = P(8);
+  const eyeDX = (rEar.x - lEar.x) * 0.22;
+  const eyeY = head.y - headR * 0.12;
+  ctx.fillStyle = '#20242e';
+  ctx.beginPath();
+  ctx.arc(head.x - eyeDX, eyeY, headR * 0.09, 0, Math.PI * 2);
+  ctx.arc(head.x + eyeDX, eyeY, headR * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#20242e';
+  ctx.lineWidth = Math.max(2, headR * 0.08);
+  ctx.beginPath();
+  ctx.arc(head.x, head.y + headR * 0.15, headR * 0.35, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  // Joint dots keep the exact pose readable through the cartoon.
+  ctx.fillStyle = 'rgba(6, 35, 27, 0.55)';
+  for (const i of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
+    const p = P(i);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/**
  * Lays a skeleton out inside a fixed panel with letterboxing, so the pose is
  * always fully visible regardless of the panel's aspect.
  */
