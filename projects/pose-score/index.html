@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Pose Score · 姿势模仿打分</title>
+    <link rel="stylesheet" href="/src/ui/style.css" />
+  </head>
+  <body>
+    <!-- photo wall background -->
+    <canvas id="stage"></canvas>
+
+    <!-- live camera + skeleton overlay -->
+    <div id="cam-panel">
+      <video id="cam" playsinline muted></video>
+      <canvas id="cam-overlay"></canvas>
+      <div id="cam-label">LIVE</div>
+    </div>
+
+    <!-- target pose panel -->
+    <div id="panel">
+      <div id="panel-head">
+        <span id="pose-name">—</span>
+        <span id="match-pct">0%</span>
+      </div>
+      <canvas id="target-canvas"></canvas>
+      <div id="pose-hint">准备…</div>
+    </div>
+
+    <!-- top status bar -->
+    <div id="hud">
+      <div id="hud-title"><span class="dot"></span><h1>Pose Score</h1></div>
+      <div id="hud-round">第 1 轮</div>
+      <div id="hud-best">最佳 —</div>
+    </div>
+
+    <!-- big countdown digit -->
+    <div id="countdown"></div>
+
+    <!-- score reveal overlay -->
+    <div id="reveal">
+      <div class="reveal-card">
+        <canvas id="photo-canvas"></canvas>
+        <div id="score-big">0</div>
+        <div id="verdict">—</div>
+        <button id="again-btn" type="button">下一轮</button>
+      </div>
+    </div>
+
+    <!-- shutter flash -->
+    <div id="flash"></div>
+
+    <!-- boot / permission gate -->
+    <div id="gate">
+      <div class="gate-card">
+        <h2>模仿姿势，赢高分</h2>
+        <p>系统会随机生成一个姿势并演示给你看，3 秒倒计时后自动拍照，
+           根据你的骨架与目标姿势的相似度打分，照片和分数会贴进身后的照片墙。
+           所有画面与识别都在本机浏览器内完成，不会上传到任何服务器。</p>
+        <button id="gate-btn">开启摄像头</button>
+        <div id="gate-error"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

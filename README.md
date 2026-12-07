@@ -11,6 +11,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | [christmas-tree](projects/christmas-tree) | 手势控制的 3D 圣诞树（MediaPipe HandLandmarker + three.js） |
+| [pose-score](projects/pose-score) | 姿势模仿打分：系统生成姿势 → 3 秒倒计时拍照 → 骨架相似度打分 → 照片贴进照片墙（MediaPipe PoseLandmarker + Canvas） |
 
 ## 跑起来
 
